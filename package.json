@@ -1,0 +1,23 @@
+{
+  "name": "audify",
+  "version": "1.0.0",
+  "description": "Web-based reader browser with advanced text-to-speech",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.5.0",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.5",
+    "epub2": "^3.0.2",
+    "express": "^4.18.2",
+    "jsdom": "^24.0.0",
+    "kokoro-js": "^1.2.1",
+    "msedge-tts": "^2.0.4",
+    "multer": "^2.1.1",
+    "pdf-parse": "^2.4.5",
+    "puppeteer-core": "^24.40.0"
+  }
+}

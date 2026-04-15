@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Audify - A web reader browser with advanced text-to-speech capabilities">
+  <title>Audify — Read the Web, Out Loud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@300;400;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ============ TOP NAVIGATION BAR ============ -->
+    <header class="navbar" id="navbar">
+      <div class="navbar-left">
+        <button class="nav-btn logo-btn" id="btn-home" title="Home">
+          <span class="logo-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="url(#logoGrad)" opacity="0.15"/>
+              <path d="M9 8c0-1.66 1.34-3 3-3s3 1.34 3 3v4c0 1.66-1.34 3-3 3s-3-1.34-3-3V8z" stroke="url(#logoGrad)" stroke-width="1.8" fill="none"/>
+              <path d="M6 11v1c0 3.31 2.69 6 6 6s6-2.69 6-6v-1" stroke="url(#logoGrad)" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="12" y1="18" x2="12" y2="21" stroke="url(#logoGrad)" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="9" y1="21" x2="15" y2="21" stroke="url(#logoGrad)" stroke-width="1.8" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="22">
+                  <stop offset="0%" stop-color="#a78bfa"/>
+                  <stop offset="100%" stop-color="#06b6d4"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="logo-text">Audify</span>
+        </button>
+      </div>
+
+      <div class="navbar-center">
+        <div class="nav-controls">
+          <button class="nav-btn" id="btn-back" title="Go Back (Alt+←)">
+            <span class="material-icons-round">arrow_back</span>
+          </button>
+          <button class="nav-btn" id="btn-forward" title="Go Forward (Alt+→)">
+            <span class="material-icons-round">arrow_forward</span>
+          </button>
+          <button class="nav-btn" id="btn-refresh" title="Refresh (F5)">
+            <span class="material-icons-round">refresh</span>
+          </button>
+        </div>
+
+        <div class="url-bar" id="url-bar">
+          <span class="material-icons-round url-icon">search</span>
+          <input type="text" id="url-input" placeholder="Search the web or enter a URL..." autocomplete="off" spellcheck="false">
+          <button class="url-go-btn" id="btn-go" title="Go">
+            <span class="material-icons-round">arrow_forward</span>
+          </button>
+          <div class="url-loading" id="url-loading">
+            <div class="url-loading-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="navbar-right">
+        <button class="nav-btn" id="btn-upload-pdf" title="Upload a PDF or EPUB to read">
+          <span class="material-icons-round">upload_file</span>
+        </button>
+        <button class="nav-btn" id="btn-bookmark" title="Bookmark this page (Ctrl+D)">
+          <span class="material-icons-round">bookmark_border</span>
+        </button>
+        <button class="nav-btn" id="btn-sidebar-toggle" title="Toggle Sidebar (Ctrl+B)">
+          <span class="material-icons-round">menu</span>
+        </button>
+        <button class="nav-btn" id="btn-settings" title="Settings (Ctrl+,)">
+          <span class="material-icons-round">tune</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hidden Document file input -->
+    <input type="file" id="pdf-file-input" accept=".pdf,.epub" style="display:none;">
+
+    <!-- ============ MAIN LAYOUT ============ -->
+    <div class="main-layout">
+
+      <!-- ======== SIDEBAR ======== -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-tab="history">
+            <span class="material-icons-round">history</span>
+            History
+          </button>
+          <button class="sidebar-tab" data-tab="bookmarks">
+            <span class="material-icons-round">bookmarks</span>
+            Bookmarks
+          </button>
+          <button class="sidebar-tab" data-tab="links">
+            <span class="material-icons-round">link</span>
+            Links
+          </button>
+        </div>
+
+        <div class="sidebar-search">
+          <span class="material-icons-round">search</span>
+          <input type="text" id="sidebar-search-input" placeholder="Filter...">
+        </div>
+
+        <div class="sidebar-content">
+          <div class="sidebar-panel active" id="panel-history">
+            <div class="sidebar-empty">
+              <span class="material-icons-round">explore</span>
+              <p>Start browsing to build your history</p>
+            </div>
+          </div>
+          <div class="sidebar-panel" id="panel-bookmarks">
+            <div class="sidebar-empty">
+              <span class="material-icons-round">bookmark_border</span>
+              <p>No bookmarks yet</p>
+            </div>
+          </div>
+          <div class="sidebar-panel" id="panel-links">
+            <div class="sidebar-empty">
+              <span class="material-icons-round">link_off</span>
+              <p>Load a page to see its links</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="sidebar-footer-btn" id="btn-clear-history" title="Clear history">
+            <span class="material-icons-round">delete_sweep</span>
+            Clear
+          </button>
+          <button class="sidebar-footer-btn" id="btn-export-bookmarks" title="Export bookmarks">
+            <span class="material-icons-round">download</span>
+            Export
+          </button>
+        </div>
+      </aside>
+
+      <!-- ======== READER CONTENT ======== -->
+      <main class="reader-wrapper" id="reader-wrapper">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcome-screen">
+          <div class="welcome-content">
+            <div class="welcome-logo">
+              <svg width="80" height="80" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="url(#wGrad)" opacity="0.12"/>
+                <path d="M9 8c0-1.66 1.34-3 3-3s3 1.34 3 3v4c0 1.66-1.34 3-3 3s-3-1.34-3-3V8z" stroke="url(#wGrad)" stroke-width="1.5" fill="none"/>
+                <path d="M6 11v1c0 3.31 2.69 6 6 6s6-2.69 6-6v-1" stroke="url(#wGrad)" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="12" y1="18" x2="12" y2="21" stroke="url(#wGrad)" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="9" y1="21" x2="15" y2="21" stroke="url(#wGrad)" stroke-width="1.5" stroke-linecap="round"/>
+                <defs>
+                  <linearGradient id="wGrad" x1="2" y1="2" x2="22" y2="22">
+                    <stop offset="0%" stop-color="#a78bfa"/>
+                    <stop offset="100%" stop-color="#06b6d4"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <h1 class="welcome-title">Welcome to <span class="gradient-text">Audify</span></h1>
+            <p class="welcome-subtitle">Read the web out loud. Enter a URL or search term above to get started.</p>
+            
+            <div class="welcome-features">
+              <div class="feature-card">
+                <span class="material-icons-round">record_voice_over</span>
+                <h3>Multiple Voices</h3>
+                <p>Choose from dozens of system & browser voices</p>
+              </div>
+              <div class="feature-card">
+                <span class="material-icons-round">speed</span>
+                <h3>Speed Control</h3>
+                <p>Read at 0.25x to 4x speed with pitch tuning</p>
+              </div>
+              <div class="feature-card">
+                <span class="material-icons-round">auto_stories</span>
+                <h3>Auto Next Page</h3>
+                <p>Automatically navigate and read next pages</p>
+              </div>
+              <div class="feature-card">
+                <span class="material-icons-round">highlight</span>
+                <h3>Live Highlighting</h3>
+                <p>Follow along with real-time text highlighting</p>
+              </div>
+              <div class="feature-card">
+                <span class="material-icons-round">palette</span>
+                <h3>Customizable</h3>
+                <p>Fonts, sizes, themes, and reading preferences</p>
+              </div>
+              <div class="feature-card">
+                <span class="material-icons-round">keyboard</span>
+                <h3>Keyboard Shortcuts</h3>
+                <p>Full keyboard control for power users</p>
+              </div>
+            </div>
+
+            <div class="welcome-quick-links">
+              <p class="quick-links-label">Try these:</p>
+              <div class="quick-links">
+                <button class="quick-link" data-url="https://en.wikipedia.org/wiki/Text-to-speech">Wikipedia: Text-to-Speech</button>
+                <button class="quick-link" data-url="https://blog.mozilla.org">Mozilla Blog</button>
+                <button class="quick-link" data-url="https://www.paulgraham.com/articles.html">Paul Graham Essays</button>
+              </div>
+            </div>
+
+            <div class="welcome-pdf-upload">
+              <div class="pdf-upload-area" id="pdf-upload-area">
+                <span class="material-icons-round">book</span>
+                <h3>Upload a Document</h3>
+                <p>Drag & drop a PDF or EPUB file here, or click to browse</p>
+                <button class="pdf-browse-btn" id="btn-pdf-browse">
+                  <span class="material-icons-round">folder_open</span>
+                  Choose File
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Results -->
+        <div class="search-results" id="search-results" style="display:none;">
+          <div class="search-results-header">
+            <h2>Search Results for "<span id="search-query-display"></span>"</h2>
+          </div>
+          <div class="search-results-list" id="search-results-list"></div>
+        </div>
+
+        <!-- View Mode Bar (shown when a page is loaded) -->
+        <div class="view-mode-bar" id="view-mode-bar" style="display:none;">
+          <div class="view-mode-tabs">
+            <button class="view-mode-tab active" data-mode="website" id="tab-website">
+              <span class="material-icons-round">language</span>
+              Website
+            </button>
+            <button class="view-mode-tab" data-mode="reader" id="tab-reader">
+              <span class="material-icons-round">article</span>
+              Reader
+            </button>
+          </div>
+          <div class="view-mode-actions">
+            <button class="import-text-btn" id="btn-import-text" title="Extract text from website for TTS reading">
+              <span class="material-icons-round">download</span>
+              Import Text
+            </button>
+            <button class="newtab-btn" id="btn-open-newtab" title="Open original page in new tab">
+              <span class="material-icons-round">open_in_new</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Website View (iframe) -->
+        <div class="website-view" id="website-view" style="display:none;">
+          <div class="website-loading-overlay" id="website-loading-overlay">
+            <div class="website-loading-spinner"></div>
+            <p>Loading website...</p>
+          </div>
+          <iframe id="website-iframe" class="website-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
+        </div>
+
+        <!-- Reader View -->
+        <div class="reader-view" id="reader-view" style="display:none;">
+          <div class="reader-meta" id="reader-meta">
+            <div class="reader-meta-left">
+              <h1 class="reader-title" id="reader-title"></h1>
+              <div class="reader-info">
+                <span class="reader-byline" id="reader-byline"></span>
+                <span class="reader-site" id="reader-site"></span>
+              </div>
+            </div>
+            <div class="reader-stats">
+              <div class="stat">
+                <span class="material-icons-round">schedule</span>
+                <span id="read-time">0 min</span>
+              </div>
+              <div class="stat">
+                <span class="material-icons-round">text_fields</span>
+                <span id="word-count">0 words</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="reader-progress-bar">
+            <div class="reader-progress-fill" id="reader-progress-fill"></div>
+          </div>
+
+          <article class="reader-article" id="reader-article"></article>
+
+          <div class="reader-footer" id="reader-footer">
+            <button class="next-page-btn" id="btn-next-page" style="display:none;">
+              <span class="material-icons-round">navigate_next</span>
+              Next Page
+            </button>
+          </div>
+        </div>
+
+        <!-- Error Screen -->
+        <div class="error-screen" id="error-screen" style="display:none;">
+          <span class="material-icons-round error-icon">error_outline</span>
+          <h2>Unable to Load Page</h2>
+          <p id="error-message"></p>
+          <button class="retry-btn" id="btn-retry">
+            <span class="material-icons-round">refresh</span>
+            Try Again
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ TTS CONTROL BAR ============ -->
+    <footer class="tts-bar" id="tts-bar">
+      <!-- Reading progress -->
+      <div class="tts-progress" id="tts-progress">
+        <div class="tts-progress-fill" id="tts-progress-fill"></div>
+        <div class="tts-progress-handle" id="tts-progress-handle"></div>
+      </div>
+
+      <div class="tts-bar-content">
+        <!-- Left: Now reading -->
+        <div class="tts-bar-left">
+          <div class="tts-now-reading">
+            <div class="tts-now-label">
+              <span class="material-icons-round tts-pulse" id="tts-pulse">graphic_eq</span>
+              <span id="tts-status-text">Ready</span>
+            </div>
+            <div class="tts-current-text" id="tts-current-text" title="Current sentence">
+              Load a page and press play to start reading
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Playback controls -->
+        <div class="tts-bar-center">
+          <button class="tts-btn" id="btn-prev-sentence" title="Previous Sentence (←)">
+            <span class="material-icons-round">skip_previous</span>
+          </button>
+          <button class="tts-btn tts-play-btn" id="btn-play" title="Play / Pause (Space)">
+            <span class="material-icons-round" id="play-icon">play_arrow</span>
+          </button>
+          <button class="tts-btn" id="btn-next-sentence" title="Next Sentence (→)">
+            <span class="material-icons-round">skip_next</span>
+          </button>
+          <button class="tts-btn" id="btn-stop" title="Stop (Escape)">
+            <span class="material-icons-round">stop</span>
+          </button>
+        </div>
+
+        <!-- Right: Voice & options -->
+        <div class="tts-bar-right">
+          <div class="tts-control-group">
+            <button class="tts-btn tts-toggle" id="btn-auto-scroll" title="Auto-scroll while reading">
+              <span class="material-icons-round">vertical_align_center</span>
+            </button>
+            <button class="tts-btn tts-toggle" id="btn-highlight" title="Highlight current text">
+              <span class="material-icons-round">highlight</span>
+            </button>
+            <button class="tts-btn tts-toggle" id="btn-auto-next" title="Auto next page">
+              <span class="material-icons-round">skip_next</span>
+            </button>
+          </div>
+          <button class="tts-btn tts-voice-btn" id="btn-voice-panel" title="Voice & Speed Settings">
+            <span class="material-icons-round">settings_voice</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ============ VOICE SETTINGS PANEL ============ -->
+    <div class="voice-panel" id="voice-panel">
+      <div class="voice-panel-header">
+        <h3>Voice Settings</h3>
+        <button class="voice-panel-close" id="voice-panel-close">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+
+      <div class="voice-panel-body">
+        <!-- TTS Engine Toggle -->
+        <div class="voice-section">
+          <label class="voice-label">
+            <span class="material-icons-round">smart_toy</span>
+            TTS Engine
+          </label>
+          <div class="tts-engine-toggle">
+            <button class="tts-engine-btn active" data-engine="browser" id="engine-browser">
+              <span class="material-icons-round">computer</span>
+              Browser
+            </button>
+            <button class="tts-engine-btn" data-engine="cloud" id="engine-cloud" title="Microsoft Edge Neural Voices">
+              <span class="material-icons-round">cloud</span>
+              Cloud
+            </button>
+            <button class="tts-engine-btn" data-engine="ai" id="engine-ai" title="Kokoro Open-Source AI Voices">
+              <span class="material-icons-round">psychology</span>
+              AI (Local)
+            </button>
+          </div>
+          <p class="engine-hint" id="engine-hint">Uses your browser's built-in voices</p>
+        </div>
+
+        <!-- Voice Selection -->
+        <div class="voice-section">
+          <label class="voice-label">
+            <span class="material-icons-round">record_voice_over</span>
+            Voice
+          </label>
+          <div class="voice-select-wrapper">
+            <select id="voice-select" class="voice-select"></select>
+          </div>
+          <div class="voice-filter">
+            <input type="text" id="voice-filter-input" placeholder="Filter voices..." class="voice-filter-input">
+          </div>
+          <div class="voice-preview">
+            <button class="voice-preview-btn" id="btn-voice-preview">
+              <span class="material-icons-round">volume_up</span>
+              Preview Voice
+            </button>
+          </div>
+        </div>
+
+        <!-- Speed -->
+        <div class="voice-section">
+          <label class="voice-label">
+            <span class="material-icons-round">speed</span>
+            Speed
+            <span class="voice-value" id="speed-value">1.0x</span>
+          </label>
+          <input type="range" id="speed-slider" class="voice-slider" min="0.25" max="4" step="0.05" value="1">
+          <div class="voice-slider-labels">
+            <span>0.25x</span>
+            <span>1x</span>
+            <span>2x</span>
+            <span>4x</span>
+          </div>
+          <div class="speed-presets">
+            <button class="speed-preset" data-speed="0.5">0.5x</button>
+            <button class="speed-preset" data-speed="0.75">0.75x</button>
+            <button class="speed-preset active" data-speed="1">1x</button>
+            <button class="speed-preset" data-speed="1.25">1.25x</button>
+            <button class="speed-preset" data-speed="1.5">1.5x</button>
+            <button class="speed-preset" data-speed="2">2x</button>
+            <button class="speed-preset" data-speed="3">3x</button>
+          </div>
+        </div>
+
+        <!-- Pitch -->
+        <div class="voice-section">
+          <label class="voice-label">
+            <span class="material-icons-round">music_note</span>
+            Pitch
+            <span class="voice-value" id="pitch-value">1.0</span>
+          </label>
+          <input type="range" id="pitch-slider" class="voice-slider" min="0" max="2" step="0.1" value="1">
+          <div class="voice-slider-labels">
+            <span>Low</span>
+            <span>Normal</span>
+            <span>High</span>
+          </div>
+        </div>
+
+        <!-- Volume -->
+        <div class="voice-section">
+          <label class="voice-label">
+            <span class="material-icons-round" id="volume-icon">volume_up</span>
+            Volume
+            <span class="voice-value" id="volume-value">100%</span>
+          </label>
+          <input type="range" id="volume-slider" class="voice-slider" min="0" max="1" step="0.01" value="1">
+          <div class="voice-slider-labels">
+            <span>Mute</span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <!-- Chunk Size -->
+        <div class="voice-section">
+          <label class="voice-label">
+            <span class="material-icons-round">segment</span>
+            Read By
+          </label>
+          <div class="chunk-options">
+            <button class="chunk-option active" data-chunk="sentence">Sentence</button>
+            <button class="chunk-option" data-chunk="paragraph">Paragraph</button>
+            <button class="chunk-option" data-chunk="page">Full Page</button>
+          </div>
+        </div>
+
+        <!-- Pause Between -->
+        <div class="voice-section">
+          <label class="voice-label">
+            <span class="material-icons-round">timer</span>
+            Pause Between Chunks
+            <span class="voice-value" id="pause-value">300ms</span>
+          </label>
+          <input type="range" id="pause-slider" class="voice-slider" min="0" max="2000" step="50" value="300">
+          <div class="voice-slider-labels">
+            <span>None</span>
+            <span>1s</span>
+            <span>2s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SETTINGS MODAL ============ -->
+    <div class="modal-overlay" id="settings-overlay">
+      <div class="modal" id="settings-modal">
+        <div class="modal-header">
+          <h2>
+            <span class="material-icons-round">tune</span>
+            Settings
+          </h2>
+          <button class="modal-close" id="settings-close">
+            <span class="material-icons-round">close</span>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Appearance -->
+          <div class="settings-group">
+            <h3 class="settings-group-title">Appearance</h3>
+            
+            <div class="setting-item">
+              <label>Theme</label>
+              <div class="theme-options">
+                <button class="theme-option active" data-theme="dark" title="Dark">
+                  <span class="material-icons-round">dark_mode</span>
+                  Dark
+                </button>
+                <button class="theme-option" data-theme="light" title="Light">
+                  <span class="material-icons-round">light_mode</span>
+                  Light
+                </button>
+                <button class="theme-option" data-theme="sepia" title="Sepia">
+                  <span class="material-icons-round">auto_awesome</span>
+                  Sepia
+                </button>
+                <button class="theme-option" data-theme="midnight" title="Midnight">
+                  <span class="material-icons-round">nightlight</span>
+                  Midnight
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <label>Accent Color</label>
+              <div class="accent-options">
+                <button class="accent-option active" data-accent="purple" style="--ac:#a78bfa"></button>
+                <button class="accent-option" data-accent="cyan" style="--ac:#06b6d4"></button>
+                <button class="accent-option" data-accent="green" style="--ac:#10b981"></button>
+                <button class="accent-option" data-accent="rose" style="--ac:#f43f5e"></button>
+                <button class="accent-option" data-accent="amber" style="--ac:#f59e0b"></button>
+                <button class="accent-option" data-accent="blue" style="--ac:#3b82f6"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typography -->
+          <div class="settings-group">
+            <h3 class="settings-group-title">Typography</h3>
+
+            <div class="setting-item">
+              <label>Font Family</label>
+              <select id="setting-font" class="setting-select">
+                <option value="Inter">Inter (Sans-serif)</option>
+                <option value="Outfit">Outfit (Modern)</option>
+                <option value="Merriweather">Merriweather (Serif)</option>
+                <option value="Georgia">Georgia (Classic Serif)</option>
+                <option value="JetBrains Mono">JetBrains Mono (Mono)</option>
+                <option value="system-ui">System Default</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <label>Font Size <span class="setting-val" id="font-size-val">18px</span></label>
+              <input type="range" id="setting-font-size" class="setting-slider" min="12" max="32" step="1" value="18">
+            </div>
+
+            <div class="setting-item">
+              <label>Line Height <span class="setting-val" id="line-height-val">1.8</span></label>
+              <input type="range" id="setting-line-height" class="setting-slider" min="1.2" max="3" step="0.1" value="1.8">
+            </div>
+
+            <div class="setting-item">
+              <label>Content Width <span class="setting-val" id="content-width-val">720px</span></label>
+              <input type="range" id="setting-content-width" class="setting-slider" min="480" max="1200" step="20" value="720">
+            </div>
+
+            <div class="setting-item">
+              <label>Letter Spacing <span class="setting-val" id="letter-spacing-val">0px</span></label>
+              <input type="range" id="setting-letter-spacing" class="setting-slider" min="-1" max="3" step="0.1" value="0">
+            </div>
+
+            <div class="setting-item">
+              <label>Word Spacing <span class="setting-val" id="word-spacing-val">0px</span></label>
+              <input type="range" id="setting-word-spacing" class="setting-slider" min="0" max="10" step="0.5" value="0">
+            </div>
+          </div>
+
+          <!-- Reading -->
+          <div class="settings-group">
+            <h3 class="settings-group-title">Reading</h3>
+
+            <div class="setting-item">
+              <label>Highlight Color</label>
+              <div class="highlight-colors">
+                <button class="highlight-color active" data-color="purple" style="background:rgba(167,139,250,0.25)"></button>
+                <button class="highlight-color" data-color="yellow" style="background:rgba(250,204,21,0.25)"></button>
+                <button class="highlight-color" data-color="green" style="background:rgba(16,185,129,0.25)"></button>
+                <button class="highlight-color" data-color="blue" style="background:rgba(59,130,246,0.25)"></button>
+                <button class="highlight-color" data-color="rose" style="background:rgba(244,63,94,0.25)"></button>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <label>Highlight Style</label>
+              <select id="setting-highlight-style" class="setting-select">
+                <option value="background">Background Color</option>
+                <option value="underline">Underline</option>
+                <option value="border-left">Left Border</option>
+                <option value="glow">Glow Effect</option>
+              </select>
+            </div>
+
+            <div class="setting-item toggle-item">
+              <label>Auto-scroll while reading</label>
+              <label class="toggle">
+                <input type="checkbox" id="setting-auto-scroll" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-item toggle-item">
+              <label>Auto next page</label>
+              <label class="toggle">
+                <input type="checkbox" id="setting-auto-next">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-item toggle-item">
+              <label>Dim unread text</label>
+              <label class="toggle">
+                <input type="checkbox" id="setting-dim-unread">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-item toggle-item">
+              <label>Focus mode (blur non-current)</label>
+              <label class="toggle">
+                <input type="checkbox" id="setting-focus-mode">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Keyboard Shortcuts -->
+          <div class="settings-group">
+            <h3 class="settings-group-title">Keyboard Shortcuts</h3>
+            <div class="shortcuts-list">
+              <div class="shortcut"><kbd>Space</kbd><span>Play / Pause</span></div>
+              <div class="shortcut"><kbd>Esc</kbd><span>Stop Reading</span></div>
+              <div class="shortcut"><kbd>←</kbd><span>Previous Sentence</span></div>
+              <div class="shortcut"><kbd>→</kbd><span>Next Sentence</span></div>
+              <div class="shortcut"><kbd>↑</kbd><span>Increase Speed</span></div>
+              <div class="shortcut"><kbd>↓</kbd><span>Decrease Speed</span></div>
+              <div class="shortcut"><kbd>Ctrl+L</kbd><span>Focus URL Bar</span></div>
+              <div class="shortcut"><kbd>Ctrl+D</kbd><span>Bookmark Page</span></div>
+              <div class="shortcut"><kbd>Ctrl+B</kbd><span>Toggle Sidebar</span></div>
+              <div class="shortcut"><kbd>Ctrl+,</kbd><span>Settings</span></div>
+              <div class="shortcut"><kbd>Alt+←</kbd><span>Go Back</span></div>
+              <div class="shortcut"><kbd>Alt+→</kbd><span>Go Forward</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TOAST NOTIFICATIONS ============ -->
+    <div class="toast-container" id="toast-container"></div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
